@@ -34,16 +34,3 @@ export const insertQuestionsDB = async (
     }
   }
 };
-
-// async function testConnection() {
-//   try {
-//     const result = await knexDW.raw("SELECT 1 AS Teste");
-//     console.log("Conexão bem-sucedida:", result);
-//   } catch (error) {
-//     console.error("Erro ao conectar no banco:", error);
-//   } finally {
-//     knexDW.destroy();
-//   }
-// }
-
-// testConnection();

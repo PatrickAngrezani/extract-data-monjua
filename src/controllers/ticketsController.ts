@@ -7,6 +7,10 @@ import cron from "node-cron";
 import { getAccessToken, refreshToken } from "../services/authService.js";
 import { insertQuestionsDB } from "../database/insertQuestions.js";
 import knexDW from "../database/knexDW.js";
+import {
+  captureBranchName,
+  captureQuestions,
+} from "../utils/customFields.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -59,7 +63,8 @@ export const retrieveTickets = async () => {
               complianceTickets.data.customFields["Serviço"] ===
               "Auditoria Compliance"
             ) {
-              const questions = captureQuestions(complianceTickets);
+              const customFields = complianceTickets.data.customFields;
+              const questions = captureQuestions(customFields);
 
               const creationDate = String(
                 new Date(complianceTickets.data.createdTime)
@@ -71,7 +76,7 @@ export const retrieveTickets = async () => {
               // adiciona os dados filtrados ao array de tickets processados
               complianceTicketsArray.push({
                 idTicket: Number(complianceTickets.data["ticketNumber"]),
-                filial: captureBranchName(complianceTickets),
+                filial: captureBranchName(customFields),
                 formattedDate,
                 perguntas: questions.map((q) => q.pergunta),
                 respostas: questions.map((q) => {
@@ -120,34 +125,6 @@ export const retrieveTickets = async () => {
     throw error;
   }
 };
-
-function captureBranchName(complianceTickets: any): string {
-  const branchName =
-    Object.entries(complianceTickets.data.customFields).find(
-      ([question]) => question === "Selecione sua filial"
-    )[1] || null;
-
-  return String(branchName);
-}
-
-function captureQuestions(complianceTickets: any) {
-  const questions = Object.entries(complianceTickets.data.customFields)
-    .filter(
-      ([question, response]) =>
-        response !== null &&
-        ![
-          "Nome para contato",
-          "Selecione sua filial",
-          "Teste",
-          "Serviço",
-        ].includes(question)
-    )
-    .map(([pergunta, resposta]) => {
-      return { pergunta, resposta };
-    });
-
-  return questions;
-}
 
 cron.schedule("0 23 * * *", async () => {
   console.log("Executando a rotina agendada para busca de tickets.");

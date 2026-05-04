@@ -1,3 +1,5 @@
+import { captureBranchName, captureQuestions } from "../utils/customFields.js";
+
 export interface FormResponse {
   formattedDate: string;
   idTicket: string;
@@ -137,8 +139,8 @@ export const processFormData = (rawData): FormResponse => {
 
     idTicket = data.payload.ticketNumber;
 
-    branchName = captureBranchName(data);
-    questions = captureQuestions(data);
+    branchName = captureBranchName(data.payload.customFields);
+    questions = captureQuestions(data.payload.customFields);
   }
 
   questions.sort((a, b) => a.pergunta.localeCompare(b.pergunta));
@@ -148,37 +150,9 @@ export const processFormData = (rawData): FormResponse => {
     idTicket,
     filial: branchName,
     perguntas: questions.map((q) => q.pergunta),
-    respostas: questions.map((q) => q.resposta),
+    respostas: questions.map((q) => q.resposta as string),
   };
 };
-
-function captureBranchName(data: any): string {
-  const branchName =
-    Object.entries(data.payload.customFields).find(
-      ([question]) => question === "Selecione sua filial"
-    )[1] || null;
-
-  return String(branchName);
-}
-
-function captureQuestions(data: any): {} {
-  const questions = Object.entries(data.payload.customFields)
-    .filter(
-      ([question, response]) =>
-        response !== null &&
-        ![
-          "Nome para contato",
-          "Selecione sua filial",
-          "Teste",
-          "Serviço",
-        ].includes(question)
-    )
-    .map(([pergunta, resposta]) => {
-      return { pergunta, resposta };
-    });
-
-  return questions;
-}
 
 export function calculateScore(question: string, answer: string): number {
   if (question === "Índice de Inventário:") {
