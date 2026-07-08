@@ -1,6 +1,7 @@
 import express from "express";
 import bodyParser from "body-parser";
 import { formRouter } from "./routes/formRoutes.js";
+import "./jobs/ticketsCron.js"; // ativa a busca inicial + cron diário (23:00)
 
 const app = express();
 app.use(bodyParser.json());

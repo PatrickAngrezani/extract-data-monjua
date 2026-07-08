@@ -1,12 +1,12 @@
 import { Request, Response } from "express";
 import { FormResponse, processFormData } from "../services/formService.js";
 import { insertQuestionsDB } from "../database/insertQuestions.js";
+import { saveToSpreadsheet } from "../utils/excelWriter.js";
 
 export const receiveWebhook = async (req: Request, res: Response) => {
   try {
     const formData = req.body;
 
-    //process datas
     const processedData: FormResponse = processFormData(formData);
 
     await saveToSpreadsheet(processedData);

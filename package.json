@@ -4,7 +4,8 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "tsx src/app.ts"
+    "start": "tsx src/app.ts",
+    "recover": "tsx src/scripts/recoverTickets.ts"
   },
   "type": "module",
   "keywords": [],
